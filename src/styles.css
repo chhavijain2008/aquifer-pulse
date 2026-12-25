@@ -12,23 +12,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- * --popover colours dropdown, select, menu and popover panels and follows --card;
- * --accent colours their highlighted item.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * AQUIFER PULSE design system — midnight navy command-centre theme.
+ * Dark is the default; a light "day ops" variant is provided via `.light`.
  */
 
 @theme inline {
@@ -58,7 +43,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -72,78 +56,108 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* AQUIFER PULSE semantic stress ramp */
+  --color-stress-low: var(--stress-low);
+  --color-stress-moderate: var(--stress-moderate);
+  --color-stress-high: var(--stress-high);
+  --color-stress-critical: var(--stress-critical);
+  --color-aqua: var(--aqua);
+
+  --font-display: "Space Grotesk", var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --background: oklch(0.16 0.03 255);
+  --foreground: oklch(0.95 0.01 220);
+  --card: oklch(0.21 0.035 255);
+  --card-foreground: oklch(0.95 0.01 220);
+  --popover: oklch(0.23 0.04 255);
+  --popover-foreground: oklch(0.95 0.01 220);
+  --primary: oklch(0.78 0.12 195);
+  --primary-foreground: oklch(0.16 0.03 255);
+  --secondary: oklch(0.27 0.04 255);
+  --secondary-foreground: oklch(0.95 0.01 220);
+  --muted: oklch(0.27 0.04 255);
+  --muted-foreground: oklch(0.68 0.03 240);
+  --accent: oklch(0.3 0.05 230);
+  --accent-foreground: oklch(0.95 0.01 220);
+  --destructive: oklch(0.62 0.2 25);
+  --destructive-foreground: oklch(0.98 0.01 220);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.78 0.12 195);
+  --chart-1: oklch(0.78 0.12 195);
+  --chart-2: oklch(0.72 0.14 140);
+  --chart-3: oklch(0.8 0.15 90);
+  --chart-4: oklch(0.72 0.17 55);
+  --chart-5: oklch(0.65 0.2 25);
+  --sidebar: oklch(0.19 0.033 255);
+  --sidebar-foreground: oklch(0.95 0.01 220);
+  --sidebar-primary: oklch(0.78 0.12 195);
+  --sidebar-primary-foreground: oklch(0.16 0.03 255);
+  --sidebar-accent: oklch(0.27 0.04 255);
+  --sidebar-accent-foreground: oklch(0.95 0.01 220);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.78 0.12 195);
+
+  /* stress ramp: sage green -> yellow -> orange -> red */
+  --stress-low: oklch(0.72 0.14 145);
+  --stress-moderate: oklch(0.82 0.15 95);
+  --stress-high: oklch(0.74 0.16 55);
+  --stress-critical: oklch(0.64 0.2 27);
+  --aqua: oklch(0.8 0.11 200);
+
+  /* map surfaces */
+  --map-land: oklch(0.24 0.04 250);
+  --map-land-border: oklch(0.5 0.05 240);
+  --map-bg: oklch(0.13 0.03 255);
 }
 
-.dark {
-  color-scheme: dark;
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: var(--card);
-  --popover-foreground: var(--card-foreground);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+.light {
+  color-scheme: light;
+  --background: oklch(0.97 0.005 110);
+  --foreground: oklch(0.2 0.03 255);
+  --card: oklch(0.99 0.003 110);
+  --card-foreground: oklch(0.2 0.03 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.03 255);
+  --primary: oklch(0.55 0.09 210);
+  --primary-foreground: oklch(0.99 0.003 110);
+  --secondary: oklch(0.93 0.01 220);
+  --secondary-foreground: oklch(0.2 0.03 255);
+  --muted: oklch(0.93 0.01 220);
+  --muted-foreground: oklch(0.45 0.03 250);
+  --accent: oklch(0.9 0.02 210);
+  --accent-foreground: oklch(0.2 0.03 255);
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.99 0.003 110);
+  --border: oklch(0.87 0.01 240);
+  --input: oklch(0.87 0.01 240);
+  --ring: oklch(0.55 0.09 210);
+  --chart-1: oklch(0.55 0.09 210);
+  --chart-2: oklch(0.6 0.12 145);
+  --chart-3: oklch(0.75 0.14 90);
+  --chart-4: oklch(0.68 0.15 55);
+  --chart-5: oklch(0.55 0.2 27);
+  --sidebar: oklch(0.96 0.006 110);
+  --sidebar-foreground: oklch(0.2 0.03 255);
+  --sidebar-primary: oklch(0.55 0.09 210);
+  --sidebar-primary-foreground: oklch(0.99 0.003 110);
+  --sidebar-accent: oklch(0.93 0.01 220);
+  --sidebar-accent-foreground: oklch(0.2 0.03 255);
+  --sidebar-border: oklch(0.87 0.01 240);
+  --sidebar-ring: oklch(0.55 0.09 210);
+  --stress-low: oklch(0.65 0.13 150);
+  --stress-moderate: oklch(0.78 0.14 95);
+  --stress-high: oklch(0.68 0.15 55);
+  --stress-critical: oklch(0.55 0.2 27);
+  --aqua: oklch(0.6 0.1 200);
+  --map-land: oklch(0.9 0.015 110);
+  --map-land-border: oklch(0.6 0.03 240);
+  --map-bg: oklch(0.93 0.01 220);
 }
 
 @layer base {
@@ -154,5 +168,65 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
+
+  h1, h2, h3, h4 {
+    font-family: "Space Grotesk", "Inter", ui-sans-serif, sans-serif;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* fine topographic contour texture for hero / map surfaces */
+.topo-texture {
+  background-image: repeating-radial-gradient(
+    ellipse 120% 90% at 20% 10%,
+    transparent 0px,
+    transparent 38px,
+    oklch(1 0 0 / 2.5%) 39px,
+    transparent 40px
+  );
+}
+
+.light .topo-texture {
+  background-image: repeating-radial-gradient(
+    ellipse 120% 90% at 20% 10%,
+    transparent 0px,
+    transparent 38px,
+    oklch(0.2 0.03 255 / 3%) 39px,
+    transparent 40px
+  );
+}
+
+/* thin scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(1 0 0 / 18%) transparent;
+}
+.light * {
+  scrollbar-color: oklch(0.2 0.03 255 / 20%) transparent;
+}
+
+/* Leaflet dark-theme adjustments */
+.leaflet-container {
+  background: var(--map-bg);
+  font-family: "Inter", ui-sans-serif, sans-serif;
+  outline: none;
+}
+.leaflet-control-zoom a {
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--accent) !important;
+}
+.leaflet-control-attribution {
+  background: oklch(0 0 0 / 45%) !important;
+  color: oklch(1 0 0 / 60%) !important;
+  font-size: 10px !important;
+}
+.leaflet-control-attribution a {
+  color: oklch(1 0 0 / 75%) !important;
 }
