@@ -1,8 +1,33 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Droplets, RotateCcw, Scale, ShieldCheck, Users, Factory, Tractor, Info } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip as ReTooltip, XAxis, YAxis } from "recharts";
-import { PageHeader, StatCard, Section, SimulatedNote, Reveal, tooltipStyle } from "@/components/shell/widgets";
+import {
+  Droplets,
+  RotateCcw,
+  Scale,
+  ShieldCheck,
+  Users,
+  Factory,
+  Tractor,
+  Info,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip as ReTooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  PageHeader,
+  StatCard,
+  Section,
+  SimulatedNote,
+  Reveal,
+  tooltipStyle,
+} from "@/components/shell/widgets";
 import { REGIONS, SECTORS, SECTOR_LABEL } from "@/lib/aquifer/data";
 import {
   compareStrategies,
@@ -10,8 +35,20 @@ import {
   type OptimiserSettings,
   type StrategyResult,
 } from "@/lib/aquifer/optimiser";
-import { extractionBudget, scenarioDemand, BASELINE_SCENARIO, toDrivers, totalOf } from "@/lib/aquifer/scenario";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  extractionBudget,
+  scenarioDemand,
+  BASELINE_SCENARIO,
+  toDrivers,
+  totalOf,
+} from "@/lib/aquifer/scenario";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 
@@ -30,8 +67,14 @@ function ExtractionOptimiser() {
   const region = REGIONS.find((r) => r.id === regionId)!;
   const scenario = { ...BASELINE_SCENARIO, demandPct };
   const demand = useMemo(() => scenarioDemand(region, scenario), [region, scenario]);
-  const budget = useMemo(() => extractionBudget(region, BASELINE_SCENARIO, budgetPct), [region, budgetPct]);
-  const strategies = useMemo(() => compareStrategies(demand, budget, settings), [demand, budget, settings]);
+  const budget = useMemo(
+    () => extractionBudget(region, BASELINE_SCENARIO, budgetPct),
+    [region, budgetPct],
+  );
+  const strategies = useMemo(
+    () => compareStrategies(demand, budget, settings),
+    [demand, budget, settings],
+  );
 
   const optimised = strategies.find((s) => s.id === "optimised")!;
   const unrestricted = strategies.find((s) => s.id === "unrestricted")!;
@@ -63,10 +106,14 @@ function ExtractionOptimiser() {
         <Section title="Inputs & constraints" description={`${region.name}, ${region.state}`}>
           <div className="space-y-5 rounded-xl border border-border/70 bg-card/70 p-4">
             <Select value={regionId} onValueChange={setRegionId}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 {REGIONS.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>{r.name}, {r.state}</SelectItem>
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}, {r.state}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -74,26 +121,46 @@ function ExtractionOptimiser() {
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-medium text-foreground">Demand change</span>
-                <span className="font-mono text-xs text-primary">{demandPct > 0 ? "+" : ""}{demandPct}%</span>
+                <span className="font-mono text-xs text-primary">
+                  {demandPct > 0 ? "+" : ""}
+                  {demandPct}%
+                </span>
               </div>
-              <Slider value={[demandPct]} min={-30} max={80} step={5} onValueChange={(v) => setDemandPct(v[0] ?? 0)} />
+              <Slider
+                value={[demandPct]}
+                min={-30}
+                max={80}
+                step={5}
+                onValueChange={(v) => setDemandPct(v[0] ?? 0)}
+              />
             </div>
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-medium text-foreground">Budget (share of demo yield)</span>
+                <span className="text-xs font-medium text-foreground">
+                  Budget (share of demo yield)
+                </span>
                 <span className="font-mono text-xs text-primary">{budgetPct}%</span>
               </div>
-              <Slider value={[budgetPct]} min={20} max={100} step={5} onValueChange={(v) => setBudgetPct(v[0] ?? 80)} />
+              <Slider
+                value={[budgetPct]}
+                min={20}
+                max={100}
+                step={5}
+                onValueChange={(v) => setBudgetPct(v[0] ?? 80)}
+              />
               <p className="mt-1.5 text-[10px] text-muted-foreground">
-                Annual budget: {Math.round(budget)} MCM (demo sustainable yield {region.sustainableYield} MCM × {budgetPct}%)
+                Annual budget: {Math.round(budget)} MCM (demo sustainable yield{" "}
+                {region.sustainableYield} MCM × {budgetPct}%)
               </p>
             </div>
 
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-medium text-foreground">Domestic guarantee</span>
-                <span className="font-mono text-xs text-primary">{Math.round(settings.domesticGuarantee * 100)}%</span>
+                <span className="font-mono text-xs text-primary">
+                  {Math.round(settings.domesticGuarantee * 100)}%
+                </span>
               </div>
               <Slider
                 value={[settings.domesticGuarantee]}
@@ -106,8 +173,12 @@ function ExtractionOptimiser() {
 
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-medium text-foreground">Fairness floor (agri & industry)</span>
-                <span className="font-mono text-xs text-primary">{Math.round(settings.fairnessFloor * 100)}%</span>
+                <span className="text-xs font-medium text-foreground">
+                  Fairness floor (agri & industry)
+                </span>
+                <span className="font-mono text-xs text-primary">
+                  {Math.round(settings.fairnessFloor * 100)}%
+                </span>
               </div>
               <Slider
                 value={[settings.fairnessFloor]}
@@ -122,9 +193,16 @@ function ExtractionOptimiser() {
               <div className="mb-2 text-xs font-medium text-foreground">Second priority sector</div>
               <Select
                 value={settings.secondPriority}
-                onValueChange={(v) => setSettings((s) => ({ ...s, secondPriority: v as OptimiserSettings["secondPriority"] }))}
+                onValueChange={(v) =>
+                  setSettings((s) => ({
+                    ...s,
+                    secondPriority: v as OptimiserSettings["secondPriority"],
+                  }))
+                }
               >
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="agricultural">Agricultural first after domestic</SelectItem>
                   <SelectItem value="industrial">Industrial first after domestic</SelectItem>
@@ -135,9 +213,19 @@ function ExtractionOptimiser() {
         </Section>
 
         {/* results */}
-        <Section title="Optimised allocation" description="Live output of the existing optimiser" className="xl:col-span-2">
+        <Section
+          title="Optimised allocation"
+          description="Live output of the existing optimiser"
+          className="xl:col-span-2"
+        >
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <StatCard label="Budget" value={Math.round(budget)} unit="MCM" icon={Droplets} hint={`${budgetPct}% of demo yield`} />
+            <StatCard
+              label="Budget"
+              value={Math.round(budget)}
+              unit="MCM"
+              icon={Droplets}
+              hint={`${budgetPct}% of demo yield`}
+            />
             <StatCard
               label="Allocated"
               value={Math.round(optimised.total)}
@@ -197,7 +285,10 @@ function ExtractionOptimiser() {
         </Section>
       </div>
 
-      <Section title="Before & after: demand-only vs optimised" description="Unrestricted pumping vs the optimiser's recommendation (MCM)">
+      <Section
+        title="Before & after: demand-only vs optimised"
+        description="Unrestricted pumping vs the optimiser's recommendation (MCM)"
+      >
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-border/70 bg-card/70 p-3">
             <div className="h-60">
@@ -206,7 +297,10 @@ function ExtractionOptimiser() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis dataKey="sector" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v} MCM`, ""]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number) => [`${v} MCM`, ""]}
+                  />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
                   <Bar dataKey="Demand-only" fill="var(--color-chart-4)" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="Optimised" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
@@ -221,7 +315,9 @@ function ExtractionOptimiser() {
                 <tr className="border-b border-border/70 bg-muted/40 text-left text-[10px] uppercase tracking-wider text-muted-foreground">
                   <th className="px-3 py-2 font-medium">Strategy</th>
                   {SECTORS.map((s) => (
-                    <th key={s} className="px-3 py-2 text-right font-medium">{SECTOR_LABEL[s]}</th>
+                    <th key={s} className="px-3 py-2 text-right font-medium">
+                      {SECTOR_LABEL[s]}
+                    </th>
                   ))}
                   <th className="px-3 py-2 text-right font-medium">Total</th>
                   <th className="px-3 py-2 text-right font-medium">Compliant</th>
@@ -237,19 +333,23 @@ function ExtractionOptimiser() {
         </div>
         <Reveal label="Why the optimiser recommends this allocation">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Rule order: (1) domestic demand is guaranteed first, up to {Math.round(settings.domesticGuarantee * 100)}% of its
-            scenario demand — essential drinking water is not traded off; (2) agriculture and industry each receive at least{" "}
-            {Math.round(settings.fairnessFloor * 100)}% of their demand while budget remains, so no sector is cut to zero; (3) the
-            remainder is filled in priority order ({SECTOR_LABEL[settings.secondPriority]} before the other). With linear benefits
-            and per-sector caps this greedy fill is the exact optimum, and total allocation can never exceed the budget. Unmet
-            demand of {Math.round(optimised.totalUnmet)} MCM falls on the lowest-priority sectors first.
+            Rule order: (1) domestic demand is guaranteed first, up to{" "}
+            {Math.round(settings.domesticGuarantee * 100)}% of its scenario demand — essential
+            drinking water is not traded off; (2) agriculture and industry each receive at least{" "}
+            {Math.round(settings.fairnessFloor * 100)}% of their demand while budget remains, so no
+            sector is cut to zero; (3) the remainder is filled in priority order (
+            {SECTOR_LABEL[settings.secondPriority]} before the other). With linear benefits and
+            per-sector caps this greedy fill is the exact optimum, and total allocation can never
+            exceed the budget. Unmet demand of {Math.round(optimised.totalUnmet)} MCM falls on the
+            lowest-priority sectors first.
           </p>
         </Reveal>
       </Section>
 
       <SimulatedNote>
-        Demand, sustainable yield and budget figures are synthetic demo values. The optimiser enforces project rules on those
-        numbers — it does not reflect any real allocation decision or official assessment.
+        Demand, sustainable yield and budget figures are synthetic demo values. The optimiser
+        enforces project rules on those numbers — it does not reflect any real allocation decision
+        or official assessment.
       </SimulatedNote>
     </div>
   );
@@ -263,7 +363,9 @@ function StrategyRow({ st }: { st: StrategyResult }) {
         <span className="block text-[10px] text-muted-foreground">{st.description}</span>
       </td>
       {SECTORS.map((s) => (
-        <td key={s} className="px-3 py-2 text-right font-mono">{Math.round(st.allocation[s])}</td>
+        <td key={s} className="px-3 py-2 text-right font-mono">
+          {Math.round(st.allocation[s])}
+        </td>
       ))}
       <td className="px-3 py-2 text-right font-mono">{Math.round(st.total)}</td>
       <td className="px-3 py-2 text-right">

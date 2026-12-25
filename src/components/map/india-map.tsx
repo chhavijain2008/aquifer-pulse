@@ -1,8 +1,9 @@
-// Interactive India groundwater map — vanilla Leaflet with CARTO dark tiles.
+// Interactive India groundwater map — vanilla Leaflet with CARTO dark tiles,
+// loaded dynamically so server-side rendering never touches `window`.
 // Stations are shown as real points at district coordinates — values are never
 // spread across districts. Circle size + colour encode the active layer.
 import { useEffect, useMemo, useRef, useState } from "react";
-import L from "leaflet";
+import type * as LeafletNS from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { Layers, Search, X, Crosshair, Info } from "lucide-react";
 import { REGIONS } from "@/lib/aquifer/data";
@@ -24,31 +25,42 @@ export interface IndiaMapProps {
 }
 
 interface MarkerEntry {
-  marker: L.CircleMarker;
+  marker: LeafletNS.CircleMarker;
   region: (typeof REGIONS)[number];
   snap: StationSnapshot;
   value: number;
   t: number;
 }
 
-export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect, className }: IndiaMapProps) {
+export function IndiaMap({
+  snapshots,
+  layer,
+  onLayerChange,
+  selectedId,
+  onSelect,
+  className,
+}: IndiaMapProps) {
   const def = LAYERS.find((l) => l.id === layer) ?? LAYERS[0]!;
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
+  const mapRef = useRef<LeafletNS.Map | null>(null);
+  const LRef = useRef<typeof LeafletNS | null>(null);
   const markersRef = useRef<MarkerEntry[]>([]);
-  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const layerGroupRef = useRef<LeafletNS.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const selectedRef = useRef(selectedId);
   selectedRef.current = selectedId;
 
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [showLayers, setShowLayers] = useState(false);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return REGIONS.filter((r) => r.name.toLowerCase().includes(q) || r.state.toLowerCase().includes(q)).slice(0, 6);
+    return REGIONS.filter(
+      (r) => r.name.toLowerCase().includes(q) || r.state.toLowerCase().includes(q),
+    ).slice(0, 6);
   }, [query]);
 
   const byId = useMemo(() => {
@@ -70,38 +82,46 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
     [byId, def],
   );
 
-  // create map once
+  // create map once, in the browser only
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const map = L.map(containerRef.current, {
-      center: INDIA_CENTER,
-      zoom: DEFAULT_ZOOM,
-      minZoom: 4,
-      maxZoom: 12,
-      zoomControl: false,
-      attributionControl: true,
-    });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd",
-      maxZoom: 12,
-    }).addTo(map);
-    L.control.zoom({ position: "bottomright" }).addTo(map);
-    layerGroupRef.current = L.layerGroup().addTo(map);
-    mapRef.current = map;
+    let cancelled = false;
+    (async () => {
+      const L = (await import("leaflet")).default;
+      if (cancelled || !containerRef.current || mapRef.current) return;
+      LRef.current = L;
+      const map = L.map(containerRef.current, {
+        center: INDIA_CENTER,
+        zoom: DEFAULT_ZOOM,
+        minZoom: 4,
+        maxZoom: 12,
+        zoomControl: false,
+        attributionControl: true,
+      });
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+        maxZoom: 12,
+      }).addTo(map);
+      L.control.zoom({ position: "bottomright" }).addTo(map);
+      layerGroupRef.current = L.layerGroup().addTo(map);
+      mapRef.current = map;
+      setReady(true);
+    })();
     return () => {
-      map.remove();
+      cancelled = true;
+      mapRef.current?.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
       markersRef.current = [];
     };
   }, []);
 
-  // redraw markers when data / layer change
+  // redraw markers when data / layer / readiness change
   useEffect(() => {
+    const L = LRef.current;
     const group = layerGroupRef.current;
-    if (!group) return;
+    if (!ready || !L || !group) return;
     group.clearLayers();
     markersRef.current = [];
     for (const { region, snap, value, t } of marks) {
@@ -124,10 +144,11 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
       marker.addTo(group);
       markersRef.current.push({ marker, region, snap, value, t });
     }
-  }, [marks, def]);
+  }, [marks, def, ready]);
 
   // selection ring without full redraw
   useEffect(() => {
+    if (!ready) return;
     for (const { marker, region, snap, t } of markersRef.current) {
       const selected = selectedId === region.id;
       marker.setStyle({
@@ -136,7 +157,7 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
         weight: selected ? 2.5 : 1.2,
       });
     }
-  }, [selectedId, def]);
+  }, [selectedId, def, ready]);
 
   const flyTo = (lat: number, lng: number) => {
     mapRef.current?.flyTo([lat, lng], Math.max(mapRef.current.getZoom(), 7), { duration: 0.8 });
@@ -184,7 +205,9 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
                   <span className="font-medium">{r.name}</span>
                   <span className="ml-1 text-muted-foreground">· {r.state}</span>
                 </span>
-                <span className="font-mono text-[10px] text-muted-foreground">{r.lat.toFixed(1)}°N</span>
+                <span className="font-mono text-[10px] text-muted-foreground">
+                  {r.lat.toFixed(1)}°N
+                </span>
               </button>
             ))}
           </div>
@@ -219,7 +242,9 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
                 )}
               >
                 <span className="font-medium">{l.label}</span>
-                <span className="text-[10px] leading-snug text-muted-foreground">{l.description}</span>
+                <span className="text-[10px] leading-snug text-muted-foreground">
+                  {l.description}
+                </span>
               </button>
             ))}
           </div>
@@ -229,18 +254,29 @@ export function IndiaMap({ snapshots, layer, onLayerChange, selectedId, onSelect
       {/* legend + reset */}
       <div className="absolute bottom-3 left-3 z-[1000] max-w-[230px] rounded-lg border border-border/70 bg-popover/90 p-2.5 shadow-md backdrop-blur">
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground/80">{def.label}</span>
-          <button onClick={resetView} className="flex items-center gap-1 text-[10px] text-primary hover:underline">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-foreground/80">
+            {def.label}
+          </span>
+          <button
+            onClick={resetView}
+            className="flex items-center gap-1 text-[10px] text-primary hover:underline"
+          >
             <Crosshair className="size-3" /> Reset view
           </button>
         </div>
         <div
           className="h-1.5 w-full rounded-full"
-          style={{ background: `linear-gradient(to right, ${def.stops.map(([t, c]) => `${c} ${t * 100}%`).join(", ")})` }}
+          style={{
+            background: `linear-gradient(to right, ${def.stops.map(([t, c]) => `${c} ${t * 100}%`).join(", ")})`,
+          }}
         />
         <div className="mt-0.5 flex justify-between text-[9px] text-muted-foreground">
-          <span>{def.domain[0]} {def.unit}</span>
-          <span>{def.domain[1]} {def.unit}</span>
+          <span>
+            {def.domain[0]} {def.unit}
+          </span>
+          <span>
+            {def.domain[1]} {def.unit}
+          </span>
         </div>
         <p className="mt-1.5 flex items-start gap-1 text-[9px] leading-snug text-muted-foreground">
           <Info className="mt-px size-2.5 shrink-0" />

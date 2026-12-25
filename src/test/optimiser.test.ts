@@ -20,7 +20,11 @@ describe("extraction optimiser", () => {
   });
 
   it("gives every sector the fairness floor when the budget allows it", () => {
-    const r = optimise(demand, 400, { domesticGuarantee: 1, fairnessFloor: 0.3, secondPriority: "agricultural" });
+    const r = optimise(demand, 400, {
+      domesticGuarantee: 1,
+      fairnessFloor: 0.3,
+      secondPriority: "agricultural",
+    });
     expect(r.allocation.industrial).toBeCloseTo(30);
     expect(r.allocation.agricultural).toBeCloseTo(270);
   });

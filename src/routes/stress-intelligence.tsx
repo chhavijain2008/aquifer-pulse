@@ -14,7 +14,15 @@ import {
   YAxis,
   ZAxis,
 } from "recharts";
-import { PageHeader, StatCard, Section, RiskBadge, SimulatedNote, Reveal, tooltipStyle } from "@/components/shell/widgets";
+import {
+  PageHeader,
+  StatCard,
+  Section,
+  RiskBadge,
+  SimulatedNote,
+  Reveal,
+  tooltipStyle,
+} from "@/components/shell/widgets";
 import { allSnapshots, RISK_COLOR, type StationSnapshot } from "@/lib/aquifer/app-data";
 import { RISK_BANDS, RISK_LEVELS, RISK_WEIGHTS, RISK_MODEL_NOTE } from "@/lib/aquifer/risk";
 import { getSeries } from "@/lib/aquifer/data";
@@ -35,7 +43,10 @@ function StressIntelligence() {
   const low = snaps.filter((s) => s.risk.level === "Low").length;
   const deficits = snaps.filter((s) => s.risk.rainAnomaly < -0.05).length;
 
-  const distData = RISK_LEVELS.map((lv) => ({ level: lv, stations: snaps.filter((s) => s.risk.level === lv).length }));
+  const distData = RISK_LEVELS.map((lv) => ({
+    level: lv,
+    stations: snaps.filter((s) => s.risk.level === lv).length,
+  }));
 
   // scatter: decline rate vs extraction pressure, size = depth
   const scatter = snaps.map((s) => ({
@@ -69,12 +80,40 @@ function StressIntelligence() {
       />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Critical" value={critical} icon={AlertTriangle} tone="danger" hint={`score ≥ ${RISK_BANDS.Critical}`} />
-        <StatCard label="High" value={high} icon={Waves} tone="warn" hint={`score ≥ ${RISK_BANDS.High}`} />
-        <StatCard label="Moderate" value={moderate} icon={Waves} hint={`score ≥ ${RISK_BANDS.Moderate}`} />
+        <StatCard
+          label="Critical"
+          value={critical}
+          icon={AlertTriangle}
+          tone="danger"
+          hint={`score ≥ ${RISK_BANDS.Critical}`}
+        />
+        <StatCard
+          label="High"
+          value={high}
+          icon={Waves}
+          tone="warn"
+          hint={`score ≥ ${RISK_BANDS.High}`}
+        />
+        <StatCard
+          label="Moderate"
+          value={moderate}
+          icon={Waves}
+          hint={`score ≥ ${RISK_BANDS.Moderate}`}
+        />
         <StatCard label="Low" value={low} icon={Waves} tone="good" hint="below moderate band" />
-        <StatCard label="Rain deficit >5%" value={deficits} icon={CloudRain} tone="warn" hint="last 12 months vs climatology" />
-        <StatCard label="Declining" value={snaps.filter((s) => s.risk.trendPerYear > 0).length} icon={TrendingDown} hint="stations with rising depth" />
+        <StatCard
+          label="Rain deficit >5%"
+          value={deficits}
+          icon={CloudRain}
+          tone="warn"
+          hint="last 12 months vs climatology"
+        />
+        <StatCard
+          label="Declining"
+          value={snaps.filter((s) => s.risk.trendPerYear > 0).length}
+          icon={TrendingDown}
+          hint="stations with rising depth"
+        />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
@@ -86,7 +125,10 @@ function StressIntelligence() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis dataKey="level" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 10 }} allowDecimals={false} />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v} stations`, "count"]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number) => [`${v} stations`, "count"]}
+                  />
                   <Bar dataKey="stations" radius={[4, 4, 0, 0]}>
                     {distData.map((d) => (
                       <Cell key={d.level} fill={RISK_COLOR[d.level]} />
@@ -112,7 +154,10 @@ function StressIntelligence() {
                   <ZAxis dataKey="z" range={[20, 160]} />
                   <ReTooltip
                     contentStyle={tooltipStyle}
-                    formatter={(v: number, name: string) => [name === "Trend" ? `${v} m/yr` : `${v}%`, name]}
+                    formatter={(v: number, name: string) => [
+                      name === "Trend" ? `${v} m/yr` : `${v}%`,
+                      name,
+                    ]}
                     labelFormatter={() => ""}
                     content={({ payload }) => {
                       const p = payload?.[0]?.payload as (typeof scatter)[number] | undefined;
@@ -120,7 +165,9 @@ function StressIntelligence() {
                       return (
                         <div className="rounded-lg border border-border bg-popover px-2.5 py-1.5 text-xs">
                           <div className="font-medium">{p.name}</div>
-                          <div className="text-muted-foreground">Demand/yield {p.x}% · trend {p.y} m/yr · {p.level} ({p.score})</div>
+                          <div className="text-muted-foreground">
+                            Demand/yield {p.x}% · trend {p.y} m/yr · {p.level} ({p.score})
+                          </div>
                         </div>
                       );
                     }}
@@ -138,15 +185,25 @@ function StressIntelligence() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Section title="Rainfall deficit analysis" description="Worst 12-month anomalies vs climatology (simulated)">
+        <Section
+          title="Rainfall deficit analysis"
+          description="Worst 12-month anomalies vs climatology (simulated)"
+        >
           <div className="rounded-xl border border-border/70 bg-card/70 p-3">
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={rainWorst} layout="vertical" margin={{ left: 20, right: 12, top: 4, bottom: 4 }}>
+                <BarChart
+                  data={rainWorst}
+                  layout="vertical"
+                  margin={{ left: 20, right: 12, top: 4, bottom: 4 }}
+                >
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis type="number" tick={{ fontSize: 10 }} unit="%" />
                   <YAxis type="category" dataKey="name" tick={{ fontSize: 10 }} width={90} />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v}%`, "deficit"]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number) => [`${v}%`, "deficit"]}
+                  />
                   <Bar dataKey="deficit" fill="var(--color-chart-4)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -168,7 +225,9 @@ function StressIntelligence() {
               >
                 <option value="All">All levels</option>
                 {RISK_LEVELS.map((lv) => (
-                  <option key={lv} value={lv}>{lv}</option>
+                  <option key={lv} value={lv}>
+                    {lv}
+                  </option>
                 ))}
               </select>
             </div>
@@ -179,7 +238,9 @@ function StressIntelligence() {
               <StationRow key={s.region.id} snap={s} />
             ))}
             {filter !== "All" && filtered.length === 0 ? (
-              <p className="px-2 py-4 text-center text-xs text-muted-foreground">No stations at this level.</p>
+              <p className="px-2 py-4 text-center text-xs text-muted-foreground">
+                No stations at this level.
+              </p>
             ) : null}
           </div>
         </Section>
@@ -189,14 +250,16 @@ function StressIntelligence() {
         <div className="space-y-2 text-xs leading-relaxed text-muted-foreground">
           <p>{RISK_MODEL_NOTE}</p>
           <p>
-            Weights: extraction stage {RISK_WEIGHTS.stage}, decline urgency {RISK_WEIGHTS.urgency}, depth buffer {RISK_WEIGHTS.buffer},
-            rainfall {RISK_WEIGHTS.rain}. Bands: Critical ≥ {RISK_BANDS.Critical}, High ≥ {RISK_BANDS.High}, Moderate ≥ {RISK_BANDS.Moderate}.
+            Weights: extraction stage {RISK_WEIGHTS.stage}, decline urgency {RISK_WEIGHTS.urgency},
+            depth buffer {RISK_WEIGHTS.buffer}, rainfall {RISK_WEIGHTS.rain}. Bands: Critical ≥{" "}
+            {RISK_BANDS.Critical}, High ≥ {RISK_BANDS.High}, Moderate ≥ {RISK_BANDS.Moderate}.
           </p>
           <p>
-            Why the calibration changed: the previous classification relied only on the probability of crossing a demo depth
-            threshold, which saturates once a station is already beyond it — over half the network collapsed into one band.
-            Extraction stage follows the logic of the standard CGWB stage-of-extraction methodology (demand vs available
-            recharge), computed here entirely from simulated values.
+            Why the calibration changed: the previous classification relied only on the probability
+            of crossing a demo depth threshold, which saturates once a station is already beyond it
+            — over half the network collapsed into one band. Extraction stage follows the logic of
+            the standard CGWB stage-of-extraction methodology (demand vs available recharge),
+            computed here entirely from simulated values.
           </p>
         </div>
       </Reveal>
@@ -214,7 +277,8 @@ function StationRow({ snap }: { snap: StationSnapshot }) {
           {snap.region.name}, {snap.region.state}
         </div>
         <div className="text-[10px] text-muted-foreground">
-          {series.baseExt > 1 ? "Extraction above demo yield" : "Within demo yield"} · trend {snap.risk.trendPerYear.toFixed(2)} m/yr
+          {series.baseExt > 1 ? "Extraction above demo yield" : "Within demo yield"} · trend{" "}
+          {snap.risk.trendPerYear.toFixed(2)} m/yr
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">

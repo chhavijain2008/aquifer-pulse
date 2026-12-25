@@ -10,11 +10,36 @@ export interface Scenario {
 export const BASELINE_SCENARIO: Scenario = { rainPct: 0, demandPct: 0, restrictionPct: 0 };
 
 export const PRESETS: { id: string; name: string; description: string; scenario: Scenario }[] = [
-  { id: "baseline", name: "Baseline", description: "Normal rainfall, current demand", scenario: BASELINE_SCENARIO },
-  { id: "drought", name: "Drought", description: "Rainfall 35% below normal", scenario: { rainPct: -35, demandPct: 10, restrictionPct: 0 } },
-  { id: "surge", name: "Demand surge", description: "Water demand up 25%", scenario: { rainPct: 0, demandPct: 25, restrictionPct: 0 } },
-  { id: "compound", name: "Drought + surge", description: "Dry year and rising demand", scenario: { rainPct: -35, demandPct: 25, restrictionPct: 0 } },
-  { id: "restricted", name: "Restricted pumping", description: "20% extraction restriction", scenario: { rainPct: 0, demandPct: 0, restrictionPct: 20 } },
+  {
+    id: "baseline",
+    name: "Baseline",
+    description: "Normal rainfall, current demand",
+    scenario: BASELINE_SCENARIO,
+  },
+  {
+    id: "drought",
+    name: "Drought",
+    description: "Rainfall 35% below normal",
+    scenario: { rainPct: -35, demandPct: 10, restrictionPct: 0 },
+  },
+  {
+    id: "surge",
+    name: "Demand surge",
+    description: "Water demand up 25%",
+    scenario: { rainPct: 0, demandPct: 25, restrictionPct: 0 },
+  },
+  {
+    id: "compound",
+    name: "Drought + surge",
+    description: "Dry year and rising demand",
+    scenario: { rainPct: -35, demandPct: 25, restrictionPct: 0 },
+  },
+  {
+    id: "restricted",
+    name: "Restricted pumping",
+    description: "20% extraction restriction",
+    scenario: { rainPct: 0, demandPct: 0, restrictionPct: 20 },
+  },
 ];
 
 export interface Interventions {
@@ -42,14 +67,19 @@ export interface InterventionImpact {
   assumptions: string[];
 }
 
-export function interventionImpacts(region: Region, scenario: Scenario, iv: Interventions): InterventionImpact[] {
+export function interventionImpacts(
+  region: Region,
+  scenario: Scenario,
+  iv: Interventions,
+): InterventionImpact[] {
   const rain = 1 + scenario.rainPct / 100;
   const rainM = (region.annualRainMm / 1000) * rain;
   return [
     {
       id: "rwh",
       name: "Rooftop rainwater harvesting",
-      volume: region.rooftopKm2 * (iv.rwhAdoptionPct / 100) * rainM * RWH_RUNOFF * RWH_RECHARGE_SHARE,
+      volume:
+        region.rooftopKm2 * (iv.rwhAdoptionPct / 100) * rainM * RWH_RUNOFF * RWH_RECHARGE_SHARE,
       assumptions: [
         `Rooftop area ${region.rooftopKm2} km² (synthetic demo value)`,
         `Runoff coefficient ${RWH_RUNOFF}`,
@@ -70,7 +100,10 @@ export function interventionImpacts(region: Region, scenario: Scenario, iv: Inte
       id: "micro",
       name: "Demand reduction through micro-irrigation",
       volume:
-        region.demand.agricultural * (1 + scenario.demandPct / 100) * (iv.microIrrigationPct / 100) * (iv.microIrrigationSaving / 100),
+        region.demand.agricultural *
+        (1 + scenario.demandPct / 100) *
+        (iv.microIrrigationPct / 100) *
+        (iv.microIrrigationSaving / 100),
       assumptions: [
         `${iv.microIrrigationSaving}% less water on converted irrigation demand (your input)`,
         "Saved water is not pumped elsewhere",
@@ -103,10 +136,17 @@ export function interventionRelief(region: Region, scenario: Scenario, iv: Inter
   return draft > 0 ? Math.min(0.6, volume / draft) : 0;
 }
 
-export function toDrivers(region: Region, scenario: Scenario, iv: Interventions = NO_INTERVENTIONS): Drivers {
+export function toDrivers(
+  region: Region,
+  scenario: Scenario,
+  iv: Interventions = NO_INTERVENTIONS,
+): Drivers {
   return {
     rainFactor: 1 + scenario.rainPct / 100,
-    draftFactor: (1 + scenario.demandPct / 100) * (1 - scenario.restrictionPct / 100) * (1 - interventionRelief(region, scenario, iv)),
+    draftFactor:
+      (1 + scenario.demandPct / 100) *
+      (1 - scenario.restrictionPct / 100) *
+      (1 - interventionRelief(region, scenario, iv)),
   };
 }
 

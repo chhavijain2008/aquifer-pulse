@@ -13,11 +13,24 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { PageHeader, StatCard, Section, SimulatedNote, Reveal, tooltipStyle } from "@/components/shell/widgets";
+import {
+  PageHeader,
+  StatCard,
+  Section,
+  SimulatedNote,
+  Reveal,
+  tooltipStyle,
+} from "@/components/shell/widgets";
 import { MODELS, evaluate, type ModelId } from "@/lib/aquifer/models";
 import { REGIONS, getSeries, N_YEARS } from "@/lib/aquifer/data";
 import { MODEL_COLOR } from "@/lib/research-colors";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/research-observatory")({
   component: ResearchObservatory,
@@ -78,7 +91,9 @@ function ResearchObservatory() {
 
   // temporal holdout: recursive error growth for the selected station's best model
   const holdoutChart = useMemo(() => {
-    const rows = stationRows.find((r) => r.region.id === (regionId === "network" ? stationRows[0]!.region.id : regionId));
+    const rows = stationRows.find(
+      (r) => r.region.id === (regionId === "network" ? stationRows[0]!.region.id : regionId),
+    );
     if (!rows) return [];
     const evs = MODELS.map((m) => ({ id: m.id, ev: evaluate(rows.region.id, m.id) }));
     const months = evs[0]!.ev.holdout.length;
@@ -104,14 +119,34 @@ function ResearchObservatory() {
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <StatCard label="Stations" value={REGIONS.length} icon={Database} hint="synthetic series" />
-        <StatCard label="Months per series" value={N_YEARS * 12} icon={Timer} hint={`${N_YEARS} years`} />
-        <StatCard label="Data completeness" value="100" unit="%" icon={Database} hint="generated series, no gaps" />
-        <StatCard label="Best network RMSE" value={best.rmse.toFixed(2)} unit="m" icon={Trophy} hint={best.name} />
+        <StatCard
+          label="Months per series"
+          value={N_YEARS * 12}
+          icon={Timer}
+          hint={`${N_YEARS} years`}
+        />
+        <StatCard
+          label="Data completeness"
+          value="100"
+          unit="%"
+          icon={Database}
+          hint="generated series, no gaps"
+        />
+        <StatCard
+          label="Best network RMSE"
+          value={best.rmse.toFixed(2)}
+          unit="m"
+          icon={Trophy}
+          hint={best.name}
+        />
         <StatCard label="Test split" value="24" icon={Timer} hint="held-out months per station" />
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Section title="Model comparison (network mean)" description="Mean metric across all 28 stations, computed per station">
+        <Section
+          title="Model comparison (network mean)"
+          description="Mean metric across all 28 stations, computed per station"
+        >
           <div className="overflow-x-auto rounded-xl border border-border/70">
             <table className="w-full text-xs">
               <thead>
@@ -125,14 +160,26 @@ function ResearchObservatory() {
               </thead>
               <tbody>
                 {networkComparison.map((c) => (
-                  <tr key={c.id} className={`border-b border-border/50 last:border-0 ${c.id === best.id ? "bg-primary/5" : ""}`}>
+                  <tr
+                    key={c.id}
+                    className={`border-b border-border/50 last:border-0 ${c.id === best.id ? "bg-primary/5" : ""}`}
+                  >
                     <td className="px-3 py-2">
-                      <span className="font-medium" style={{ color: MODEL_COLOR[c.id] }}>●</span> <span className="text-foreground">{c.name}</span>
-                      {c.id === best.id ? <span className="ml-1.5 rounded bg-primary/15 px-1 text-[9px] text-primary">best RMSE</span> : null}
+                      <span className="font-medium" style={{ color: MODEL_COLOR[c.id] }}>
+                        ●
+                      </span>{" "}
+                      <span className="text-foreground">{c.name}</span>
+                      {c.id === best.id ? (
+                        <span className="ml-1.5 rounded bg-primary/15 px-1 text-[9px] text-primary">
+                          best RMSE
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-3 py-2 text-right font-mono">{c.mae.toFixed(2)}</td>
                     <td className="px-3 py-2 text-right font-mono">{c.rmse.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-right font-mono">{Math.round(c.coverage * 100)}%</td>
+                    <td className="px-3 py-2 text-right font-mono">
+                      {Math.round(c.coverage * 100)}%
+                    </td>
                     <td className="px-3 py-2 text-right font-mono">{c.recMae.toFixed(2)}</td>
                   </tr>
                 ))}
@@ -140,7 +187,8 @@ function ResearchObservatory() {
             </table>
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Coverage close to 90% means the conformal prediction intervals are well calibrated on the simulated series.
+            Coverage close to 90% means the conformal prediction intervals are well calibrated on
+            the simulated series.
           </p>
         </Section>
 
@@ -149,11 +197,15 @@ function ResearchObservatory() {
           description="Absolute error by forecast month on the held-out year"
           actions={
             <Select value={regionId} onValueChange={setRegionId}>
-              <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-44">
+                <SelectValue />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="network">First station (default)</SelectItem>
                 {REGIONS.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>
+                  <SelectItem key={r.id} value={r.id}>
+                    {r.name}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -164,9 +216,17 @@ function ResearchObservatory() {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={holdoutChart} margin={{ top: 4, right: 8, left: -14, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 9 }} tickFormatter={(v: string) => v.slice(2)} interval={3} />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 9 }}
+                    tickFormatter={(v: string) => v.slice(2)}
+                    interval={3}
+                  />
                   <YAxis tick={{ fontSize: 10 }} width={34} unit=" m" />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: number | string) => [`${Number(v).toFixed(2)} m`, ""]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number | string) => [`${Number(v).toFixed(2)} m`, ""]}
+                  />
                   <Legend wrapperStyle={{ fontSize: 10 }} />
                   {MODELS.map((m) => (
                     <Line
@@ -185,7 +245,10 @@ function ResearchObservatory() {
         </Section>
       </div>
 
-      <Section title="Station-wise performance" description="Best model per station by RMSE, with data quality">
+      <Section
+        title="Station-wise performance"
+        description="Best model per station by RMSE, with data quality"
+      >
         <div className="max-h-96 overflow-y-auto rounded-xl border border-border/70">
           <table className="w-full text-xs">
             <thead className="sticky top-0 bg-muted/95 text-left text-[10px] uppercase tracking-wider text-muted-foreground backdrop-blur">
@@ -206,11 +269,14 @@ function ResearchObservatory() {
                     <span className="ml-1 text-[10px] text-muted-foreground">{r.region.state}</span>
                   </td>
                   <td className="px-3 py-2">
-                    <span style={{ color: MODEL_COLOR[r.best] }}>●</span> {MODELS.find((m) => m.id === r.best)?.name}
+                    <span style={{ color: MODEL_COLOR[r.best] }}>●</span>{" "}
+                    {MODELS.find((m) => m.id === r.best)?.name}
                   </td>
                   <td className="px-3 py-2 text-right font-mono">{r.rmse.toFixed(2)}</td>
                   <td className="px-3 py-2 text-right font-mono">{r.mae.toFixed(2)}</td>
-                  <td className="px-3 py-2 text-right font-mono">{Math.round(r.coverage * 100)}%</td>
+                  <td className="px-3 py-2 text-right font-mono">
+                    {Math.round(r.coverage * 100)}%
+                  </td>
                   <td className="px-3 py-2 text-right font-mono">{r.months}</td>
                 </tr>
               ))}
@@ -221,16 +287,32 @@ function ResearchObservatory() {
 
       <Reveal label="Evaluation methodology">
         <div className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-          <p>• Each model is trained on the earliest months of each station's series, then calibrated and tested on later months (a strict temporal holdout — no future data leaks into training).</p>
-          <p>• One-step metrics use observed history at each test month; recursive metrics roll the model forward 24 months on its own predictions.</p>
-          <p>• 90% prediction intervals come from split-conformal calibration; coverage is the share of test months the interval captures.</p>
-          <p>• Permutation importance (Forecast Lab) measures how much test RMSE degrades when a feature group is shuffled.</p>
-          <p>• {totalMonths.toLocaleString()} simulated station-months in total; completeness is 100% because the series are generated without gaps.</p>
+          <p>
+            • Each model is trained on the earliest months of each station's series, then calibrated
+            and tested on later months (a strict temporal holdout — no future data leaks into
+            training).
+          </p>
+          <p>
+            • One-step metrics use observed history at each test month; recursive metrics roll the
+            model forward 24 months on its own predictions.
+          </p>
+          <p>
+            • 90% prediction intervals come from split-conformal calibration; coverage is the share
+            of test months the interval captures.
+          </p>
+          <p>
+            • Permutation importance (Forecast Lab) measures how much test RMSE degrades when a
+            feature group is shuffled.
+          </p>
+          <p>
+            • {totalMonths.toLocaleString()} simulated station-months in total; completeness is 100%
+            because the series are generated without gaps.
+          </p>
         </div>
       </Reveal>
       <SimulatedNote>
-        All models, metrics and intervals here are computed from the synthetic demo dataset. Nothing on this screen constitutes
-        real-world validation or official results.
+        All models, metrics and intervals here are computed from the synthetic demo dataset. Nothing
+        on this screen constitutes real-world validation or official results.
       </SimulatedNote>
     </div>
   );

@@ -24,7 +24,9 @@ export function PageHeader({
           <Icon className="size-5 text-primary" />
         </span>
         <div>
-          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">{title}</h1>
+          <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+            {title}
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>
         </div>
       </div>
@@ -61,7 +63,9 @@ export function StatCard({
   return (
     <div className="rounded-xl border border-border/70 bg-card/80 p-4 transition-colors hover:border-primary/30">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+        <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
         <Icon className="size-4 text-muted-foreground" />
       </div>
       {loading ? (
@@ -69,7 +73,9 @@ export function StatCard({
       ) : (
         <div className={cn("mt-1.5 font-display text-2xl font-bold tabular-nums", toneCls)}>
           {value}
-          {unit ? <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span> : null}
+          {unit ? (
+            <span className="ml-1 text-sm font-medium text-muted-foreground">{unit}</span>
+          ) : null}
         </div>
       )}
       {hint ? <p className="mt-1 text-[11px] leading-snug text-muted-foreground">{hint}</p> : null}
@@ -94,8 +100,12 @@ export function Section({
     <section className={cn("space-y-3", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">{title}</h2>
-          {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
+          <h2 className="font-display text-sm font-semibold uppercase tracking-wider text-foreground">
+            {title}
+          </h2>
+          {description ? (
+            <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+          ) : null}
         </div>
         {actions}
       </div>
@@ -123,7 +133,8 @@ export function SimulatedNote({ children }: { children?: ReactNode }) {
   return (
     <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-muted-foreground">
       <span className="mt-px size-1.5 shrink-0 rounded-full bg-primary/60" />
-      {children ?? "All values on this screen are computed from the simulated demo dataset — not observed measurements."}
+      {children ??
+        "All values on this screen are computed from the simulated demo dataset — not observed measurements."}
     </p>
   );
 }
@@ -153,7 +164,9 @@ export function Reveal({ label, children }: { label: string; children: ReactNode
       >
         {open ? "Hide" : label}
       </button>
-      {open ? <div className="mt-2 rounded-lg border border-border/60 bg-muted/40 p-3">{children}</div> : null}
+      {open ? (
+        <div className="mt-2 rounded-lg border border-border/60 bg-muted/40 p-3">{children}</div>
+      ) : null}
     </div>
   );
 }

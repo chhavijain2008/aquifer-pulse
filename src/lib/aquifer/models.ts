@@ -12,10 +12,30 @@ export interface ModelInfo {
 }
 
 export const MODELS: ModelInfo[] = [
-  { id: "seasonal", name: "Seasonal naive", kind: "Baseline", note: "Repeats the change seen in the same month last year. Ignores rainfall and extraction." },
-  { id: "ridge", name: "Ridge regression", kind: "Baseline", note: "Linear model on rainfall, extraction and lagged levels." },
-  { id: "rf", name: "Random Forest", kind: "Advanced", note: "30 bagged regression trees, depth 6, 3 features per split." },
-  { id: "gbt", name: "Gradient boosting (XGBoost-style)", kind: "Advanced", note: "80 boosted trees, depth 3, learning rate 0.1, 80% row subsampling. In-app implementation, not the XGBoost library." },
+  {
+    id: "seasonal",
+    name: "Seasonal naive",
+    kind: "Baseline",
+    note: "Repeats the change seen in the same month last year. Ignores rainfall and extraction.",
+  },
+  {
+    id: "ridge",
+    name: "Ridge regression",
+    kind: "Baseline",
+    note: "Linear model on rainfall, extraction and lagged levels.",
+  },
+  {
+    id: "rf",
+    name: "Random Forest",
+    kind: "Advanced",
+    note: "30 bagged regression trees, depth 6, 3 features per split.",
+  },
+  {
+    id: "gbt",
+    name: "Gradient boosting (XGBoost-style)",
+    kind: "Advanced",
+    note: "80 boosted trees, depth 3, learning rate 0.1, 80% row subsampling. In-app implementation, not the XGBoost library.",
+  },
 ];
 
 export const modelName = (id: ModelId) => MODELS.find((m) => m.id === id)?.name ?? id;
@@ -39,7 +59,12 @@ export const INTERVAL_LEVEL = 0.9;
 
 const at = (a: readonly number[], i: number) => a[i] ?? 0;
 
-function features(depth: readonly number[], rain: readonly number[], draft: readonly number[], t: number): number[] {
+function features(
+  depth: readonly number[],
+  rain: readonly number[],
+  draft: readonly number[],
+  t: number,
+): number[] {
   const m = t % 12;
   return [
     at(rain, t),
@@ -72,11 +97,24 @@ interface TreeOpts {
   mtry: number;
 }
 
-function fitTree(X: number[][], y: number[], idx: number[], opts: TreeOpts, rng: () => number, depth = 0): TreeNode {
+function fitTree(
+  X: number[][],
+  y: number[],
+  idx: number[],
+  opts: TreeOpts,
+  rng: () => number,
+  depth = 0,
+): TreeNode {
   const n = idx.length;
   let sum = 0;
   for (const i of idx) sum += at(y, i);
-  const node: TreeNode = { feature: -1, threshold: 0, value: n > 0 ? sum / n : 0, left: null, right: null };
+  const node: TreeNode = {
+    feature: -1,
+    threshold: 0,
+    value: n > 0 ? sum / n : 0,
+    left: null,
+    right: null,
+  };
   if (depth >= opts.maxDepth || n < 2 * opts.minLeaf) return node;
   const p = X[0]?.length ?? 0;
   const feats: number[] = [];
@@ -136,7 +174,8 @@ function fitRidge(X: number[][], y: number[], lambda = 1): Predictor {
   const mean = new Array<number>(p).fill(0);
   const sd = new Array<number>(p).fill(0);
   for (const row of X) for (let j = 0; j < p; j++) mean[j] = at(mean, j) + at(row, j) / n;
-  for (const row of X) for (let j = 0; j < p; j++) sd[j] = at(sd, j) + (at(row, j) - at(mean, j)) ** 2 / n;
+  for (const row of X)
+    for (let j = 0; j < p; j++) sd[j] = at(sd, j) + (at(row, j) - at(mean, j)) ** 2 / n;
   for (let j = 0; j < p; j++) sd[j] = Math.sqrt(at(sd, j)) || 1;
   const yMean = y.reduce((a, b) => a + b, 0) / n;
   const A: number[][] = [];
@@ -156,7 +195,8 @@ function fitRidge(X: number[][], y: number[], lambda = 1): Predictor {
   }
   for (let col = 0; col < p; col++) {
     let piv = col;
-    for (let r = col + 1; r < p; r++) if (Math.abs(at(A[r] ?? [], col)) > Math.abs(at(A[piv] ?? [], col))) piv = r;
+    for (let r = col + 1; r < p; r++)
+      if (Math.abs(at(A[r] ?? [], col)) > Math.abs(at(A[piv] ?? [], col))) piv = r;
     const tmp = A[col] ?? [];
     A[col] = A[piv] ?? [];
     A[piv] = tmp;
@@ -265,7 +305,8 @@ export function evaluate(regionId: string, modelId: ModelId): Evaluation {
 
   // split-conformal calibration of the one-step interval
   const calRes: number[] = [];
-  for (let i = nTrain; i < nTrain + N_CAL; i++) calRes.push(Math.abs(at(y, i) - model.predict(X[i] ?? [])));
+  for (let i = nTrain; i < nTrain + N_CAL; i++)
+    calRes.push(Math.abs(at(y, i) - model.predict(X[i] ?? [])));
   calRes.sort((a, b) => a - b);
   const k = Math.min(calRes.length, Math.ceil((calRes.length + 1) * INTERVAL_LEVEL));
   const q = at(calRes, k - 1);
@@ -301,7 +342,13 @@ export function evaluate(regionId: string, modelId: ModelId): Evaluation {
     rae += Math.abs(actual - next);
     rse += (actual - next) ** 2;
     if (Math.abs(actual - next) <= half) rcov++;
-    holdout.push({ date: monthLabel(t), actual, oneStep: at(oneStep, h - 1), recursive: next, band: [next - half, next + half] });
+    holdout.push({
+      date: monthLabel(t),
+      actual,
+      oneStep: at(oneStep, h - 1),
+      recursive: next,
+      band: [next - half, next + half],
+    });
   }
 
   // permutation importance on the test months
@@ -371,7 +418,12 @@ export interface ForecastPoint {
   sd: number;
 }
 
-export function forecast(regionId: string, modelId: ModelId, horizon: number, drivers: Drivers): ForecastPoint[] {
+export function forecast(
+  regionId: string,
+  modelId: ModelId,
+  horizon: number,
+  drivers: Drivers,
+): ForecastPoint[] {
   const s = getSeries(regionId);
   const ev = evaluate(regionId, modelId);
   const depth = s.depth.slice();
@@ -386,7 +438,12 @@ export function forecast(regionId: string, modelId: ModelId, horizon: number, dr
     const next = Math.max(0, at(depth, t - 1) + ev.final.predict(features(depth, rain, draft, t)));
     depth.push(next);
     const half = ev.q * Math.sqrt(h);
-    out.push({ date: monthLabel(t), mean: next, band: [Math.max(0, next - half), next + half], sd: half / 1.645 });
+    out.push({
+      date: monthLabel(t),
+      mean: next,
+      band: [Math.max(0, next - half), next + half],
+      sd: half / 1.645,
+    });
   }
   return out;
 }

@@ -71,7 +71,11 @@ function summarise(
   };
 }
 
-export function optimise(demand: Allocation, budget: number, settings: OptimiserSettings): StrategyResult {
+export function optimise(
+  demand: Allocation,
+  budget: number,
+  settings: OptimiserSettings,
+): StrategyResult {
   const alloc = zero();
   let left = Math.max(0, budget);
   const give = (s: Sector, amount: number) => {
@@ -80,14 +84,24 @@ export function optimise(demand: Allocation, budget: number, settings: Optimiser
     left -= x;
   };
   give("domestic", demand.domestic * settings.domesticGuarantee);
-  const others: Sector[] = settings.secondPriority === "agricultural" ? ["agricultural", "industrial"] : ["industrial", "agricultural"];
+  const others: Sector[] =
+    settings.secondPriority === "agricultural"
+      ? ["agricultural", "industrial"]
+      : ["industrial", "agricultural"];
   const floors = others.map((s) => demand[s] * settings.fairnessFloor);
   const floorSum = floors.reduce((a, b) => a + b, 0);
   const scale = floorSum > left && floorSum > 0 ? left / floorSum : 1;
   others.forEach((s, i) => give(s, (floors[i] ?? 0) * scale));
   give("domestic", demand.domestic);
   for (const s of others) give(s, demand[s]);
-  return summarise("optimised", "Aquifer Pulse optimiser", "Domestic first, fairness floor, then priority order", alloc, demand, budget);
+  return summarise(
+    "optimised",
+    "Aquifer Pulse optimiser",
+    "Domestic first, fairness floor, then priority order",
+    alloc,
+    demand,
+    budget,
+  );
 }
 
 export function proportional(demand: Allocation, budget: number): StrategyResult {
@@ -95,13 +109,35 @@ export function proportional(demand: Allocation, budget: number): StrategyResult
   const share = totalDemand > 0 ? Math.min(1, budget / totalDemand) : 0;
   const alloc = zero();
   for (const s of SECTORS) alloc[s] = demand[s] * share;
-  return summarise("proportional", "Proportional cut", "Every sector reduced by the same percentage", alloc, demand, budget);
+  return summarise(
+    "proportional",
+    "Proportional cut",
+    "Every sector reduced by the same percentage",
+    alloc,
+    demand,
+    budget,
+  );
 }
 
 export function unrestricted(demand: Allocation, budget: number): StrategyResult {
-  return summarise("unrestricted", "Unrestricted pumping", "All demand met regardless of the budget", { ...demand }, demand, budget);
+  return summarise(
+    "unrestricted",
+    "Unrestricted pumping",
+    "All demand met regardless of the budget",
+    { ...demand },
+    demand,
+    budget,
+  );
 }
 
-export function compareStrategies(demand: Allocation, budget: number, settings: OptimiserSettings): StrategyResult[] {
-  return [optimise(demand, budget, settings), proportional(demand, budget), unrestricted(demand, budget)];
+export function compareStrategies(
+  demand: Allocation,
+  budget: number,
+  settings: OptimiserSettings,
+): StrategyResult[] {
+  return [
+    optimise(demand, budget, settings),
+    proportional(demand, budget),
+    unrestricted(demand, budget),
+  ];
 }

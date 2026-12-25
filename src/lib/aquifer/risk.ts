@@ -46,7 +46,8 @@ export function levelFor(prob: number): RiskLevel {
 function normalCdf(z: number) {
   const t = 1 / (1 + 0.2316419 * Math.abs(z));
   const d = 0.3989423 * Math.exp((-z * z) / 2);
-  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  const p =
+    d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
   return z > 0 ? 1 - p : p;
 }
 
@@ -65,7 +66,12 @@ export interface RiskAssessment {
   components: { stage: number; urgency: number; buffer: number; rain: number };
 }
 
-export function assessRisk(regionId: string, modelId: ModelId, horizon: number, drivers: Drivers): RiskAssessment {
+export function assessRisk(
+  regionId: string,
+  modelId: ModelId,
+  horizon: number,
+  drivers: Drivers,
+): RiskAssessment {
   const region = getRegion(regionId);
   const s = getSeries(regionId);
   const fc = forecast(regionId, modelId, horizon, drivers);
@@ -93,7 +99,9 @@ export function assessRisk(regionId: string, modelId: ModelId, horizon: number, 
   // decline urgency: full weight at 2 m/yr decline, recovering stations score 0
   const urgency = RISK_WEIGHTS.urgency * Math.max(0, Math.min(1, trendPerYear / 2));
   // depth buffer: 0 at half the critical depth, full weight beyond it
-  const buffer = RISK_WEIGHTS.buffer * Math.max(0, Math.min(1, (current - 0.5 * region.criticalDepth) / (0.5 * region.criticalDepth)));
+  const buffer =
+    RISK_WEIGHTS.buffer *
+    Math.max(0, Math.min(1, (current - 0.5 * region.criticalDepth) / (0.5 * region.criticalDepth)));
   // rain: full weight at a 30% deficit
   const rain = RISK_WEIGHTS.rain * Math.max(0, Math.min(1, -rainAnomaly / 0.3));
   const score = Math.round((stagePts + urgency + buffer + rain) * 10) / 10;
@@ -121,13 +129,35 @@ export interface Sensitivity {
 }
 
 // Local explanation: re-run the forecast with one driver changed at a time.
-export function sensitivities(regionId: string, modelId: ModelId, horizon: number, drivers: Drivers): Sensitivity[] {
-  const peakOf = (d: Drivers) => Math.max(...forecast(regionId, modelId, horizon, d).map((p) => p.mean));
+export function sensitivities(
+  regionId: string,
+  modelId: ModelId,
+  horizon: number,
+  drivers: Drivers,
+): Sensitivity[] {
+  const peakOf = (d: Drivers) =>
+    Math.max(...forecast(regionId, modelId, horizon, d).map((p) => p.mean));
   const base = peakOf(drivers);
   return [
-    { label: "Rainfall 20% lower", detail: "Each forecast month receives 20% less rain", deltaPeak: peakOf({ ...drivers, rainFactor: drivers.rainFactor * 0.8 }) - base },
-    { label: "Rainfall 20% higher", detail: "Each forecast month receives 20% more rain", deltaPeak: peakOf({ ...drivers, rainFactor: drivers.rainFactor * 1.2 }) - base },
-    { label: "Extraction 20% higher", detail: "Pumping rises by a fifth", deltaPeak: peakOf({ ...drivers, draftFactor: drivers.draftFactor * 1.2 }) - base },
-    { label: "Extraction 20% lower", detail: "Pumping falls by a fifth", deltaPeak: peakOf({ ...drivers, draftFactor: drivers.draftFactor * 0.8 }) - base },
+    {
+      label: "Rainfall 20% lower",
+      detail: "Each forecast month receives 20% less rain",
+      deltaPeak: peakOf({ ...drivers, rainFactor: drivers.rainFactor * 0.8 }) - base,
+    },
+    {
+      label: "Rainfall 20% higher",
+      detail: "Each forecast month receives 20% more rain",
+      deltaPeak: peakOf({ ...drivers, rainFactor: drivers.rainFactor * 1.2 }) - base,
+    },
+    {
+      label: "Extraction 20% higher",
+      detail: "Pumping rises by a fifth",
+      deltaPeak: peakOf({ ...drivers, draftFactor: drivers.draftFactor * 1.2 }) - base,
+    },
+    {
+      label: "Extraction 20% lower",
+      detail: "Pumping falls by a fifth",
+      deltaPeak: peakOf({ ...drivers, draftFactor: drivers.draftFactor * 0.8 }) - base,
+    },
   ];
 }

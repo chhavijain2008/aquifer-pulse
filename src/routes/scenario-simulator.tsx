@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { CloudRain, Info, RotateCcw, Save, SlidersHorizontal, Waves } from "lucide-react";
+import { CloudRain, Info, RotateCcw, SlidersHorizontal, Waves } from "lucide-react";
 import {
   Area,
   AreaChart,
@@ -14,7 +14,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { PageHeader, StatCard, Section, RiskBadge, SimulatedNote, Reveal, tooltipStyle } from "@/components/shell/widgets";
+import {
+  PageHeader,
+  StatCard,
+  Section,
+  RiskBadge,
+  SimulatedNote,
+  Reveal,
+  tooltipStyle,
+} from "@/components/shell/widgets";
 import { REGIONS, SECTOR_LABEL, SECTORS, type Sector } from "@/lib/aquifer/data";
 import { forecast } from "@/lib/aquifer/models";
 import {
@@ -30,7 +38,13 @@ import {
 } from "@/lib/aquifer/scenario";
 import { assessRisk, levelFor } from "@/lib/aquifer/risk";
 import { DEFAULT_MODEL } from "@/lib/aquifer/app-data";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
 
@@ -51,10 +65,19 @@ function ScenarioSimulator() {
   const budgetPct = 80;
   const budget = useMemo(() => extractionBudget(region, scenario, budgetPct), [region, scenario]);
 
-  const baseRisk = useMemo(() => assessRisk(regionId, DEFAULT_MODEL, 24, { rainFactor: 1, draftFactor: 1 }), [regionId]);
-  const simRisk = useMemo(() => assessRisk(regionId, DEFAULT_MODEL, 24, drivers), [regionId, drivers]);
+  const baseRisk = useMemo(
+    () => assessRisk(regionId, DEFAULT_MODEL, 24, { rainFactor: 1, draftFactor: 1 }),
+    [regionId],
+  );
+  const simRisk = useMemo(
+    () => assessRisk(regionId, DEFAULT_MODEL, 24, drivers),
+    [regionId, drivers],
+  );
 
-  const baseFc = useMemo(() => forecast(regionId, DEFAULT_MODEL, 24, { rainFactor: 1, draftFactor: 1 }), [regionId]);
+  const baseFc = useMemo(
+    () => forecast(regionId, DEFAULT_MODEL, 24, { rainFactor: 1, draftFactor: 1 }),
+    [regionId],
+  );
   const simFc = useMemo(() => forecast(regionId, DEFAULT_MODEL, 24, drivers), [regionId, drivers]);
 
   const chart = baseFc.map((p, i) => ({
@@ -124,10 +147,14 @@ function ScenarioSimulator() {
           <div className="space-y-5 rounded-xl border border-border/70 bg-card/70 p-4">
             <div>
               <Select value={regionId} onValueChange={setRegionId}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {REGIONS.map((r) => (
-                    <SelectItem key={r.id} value={r.id}>{r.name}, {r.state}</SelectItem>
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}, {r.state}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -175,25 +202,41 @@ function ScenarioSimulator() {
               </div>
               <div>
                 <div className="text-muted-foreground">Scenario demand</div>
-                <div className="font-mono text-sm text-foreground">{Math.round(totalOf(demand))} MCM/yr</div>
+                <div className="font-mono text-sm text-foreground">
+                  {Math.round(totalOf(demand))} MCM/yr
+                </div>
               </div>
             </div>
           </div>
         </Section>
 
         {/* impact stats */}
-        <Section title="Simulated impact" description="Baseline vs scenario, same station and model" className="xl:col-span-2">
+        <Section
+          title="Simulated impact"
+          description="Baseline vs scenario, same station and model"
+          className="xl:col-span-2"
+        >
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard
               label="Risk score"
               value={simRisk.score}
               icon={Waves}
-              tone={simRisk.score >= 70 ? "danger" : simRisk.score >= 50 ? "warn" : simRisk.score >= 25 ? "default" : "good"}
+              tone={
+                simRisk.score >= 70
+                  ? "danger"
+                  : simRisk.score >= 50
+                    ? "warn"
+                    : simRisk.score >= 25
+                      ? "default"
+                      : "good"
+              }
               hint={`baseline ${baseRisk.score}`}
             />
             <div className="rounded-xl border border-border/70 bg-card/80 p-4">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Risk category</span>
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                  Risk category
+                </span>
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <RiskBadge level={baseRisk.level} />
@@ -227,14 +270,49 @@ function ScenarioSimulator() {
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chart} margin={{ top: 4, right: 8, left: -14, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
-                  <XAxis dataKey="date" tick={{ fontSize: 9 }} tickFormatter={(v: string) => v.slice(2)} interval={3} />
+                  <XAxis
+                    dataKey="date"
+                    tick={{ fontSize: 9 }}
+                    tickFormatter={(v: string) => v.slice(2)}
+                    interval={3}
+                  />
                   <YAxis tick={{ fontSize: 10 }} width={38} unit=" m" />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: unknown, name: string) => [`${Number(v).toFixed(1)} m`, name]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: unknown, name: string) => [`${Number(v).toFixed(1)} m`, name]}
+                  />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Area dataKey="simLo" name="Scenario 90% lower" stroke="none" fill="var(--color-chart-4)" fillOpacity={0.08} connectNulls />
-                  <Area dataKey="simHi" name="Scenario 90% upper" stroke="none" fill="var(--color-chart-4)" fillOpacity={0.08} connectNulls />
-                  <Area dataKey="baseline" name="Baseline" stroke="var(--color-chart-1)" strokeWidth={2} fill="none" />
-                  <Area dataKey="simulated" name="Scenario" stroke="var(--color-chart-4)" strokeWidth={2} strokeDasharray="5 3" fill="none" />
+                  <Area
+                    dataKey="simLo"
+                    name="Scenario 90% lower"
+                    stroke="none"
+                    fill="var(--color-chart-4)"
+                    fillOpacity={0.08}
+                    connectNulls
+                  />
+                  <Area
+                    dataKey="simHi"
+                    name="Scenario 90% upper"
+                    stroke="none"
+                    fill="var(--color-chart-4)"
+                    fillOpacity={0.08}
+                    connectNulls
+                  />
+                  <Area
+                    dataKey="baseline"
+                    name="Baseline"
+                    stroke="var(--color-chart-1)"
+                    strokeWidth={2}
+                    fill="none"
+                  />
+                  <Area
+                    dataKey="simulated"
+                    name="Scenario"
+                    stroke="var(--color-chart-4)"
+                    strokeWidth={2}
+                    strokeDasharray="5 3"
+                    fill="none"
+                  />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -243,7 +321,10 @@ function ScenarioSimulator() {
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Section title="Sector-wise demand" description="Scenario demand vs proportional budget share (MCM/yr)">
+        <Section
+          title="Sector-wise demand"
+          description="Scenario demand vs proportional budget share (MCM/yr)"
+        >
           <div className="rounded-xl border border-border/70 bg-card/70 p-3">
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -251,17 +332,33 @@ function ScenarioSimulator() {
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
                   <XAxis dataKey="sector" tick={{ fontSize: 10 }} />
                   <YAxis tick={{ fontSize: 10 }} />
-                  <ReTooltip contentStyle={tooltipStyle} formatter={(v: number) => [`${v} MCM`, ""]} />
+                  <ReTooltip
+                    contentStyle={tooltipStyle}
+                    formatter={(v: number) => [`${v} MCM`, ""]}
+                  />
                   <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="demand" name="Scenario demand" fill="var(--color-chart-1)" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="budget" name="Budget share" fill="var(--color-chart-2)" radius={[4, 4, 0, 0]} />
+                  <Bar
+                    dataKey="demand"
+                    name="Scenario demand"
+                    fill="var(--color-chart-1)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <Bar
+                    dataKey="budget"
+                    name="Budget share"
+                    fill="var(--color-chart-2)"
+                    radius={[4, 4, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
         </Section>
 
-        <Section title="Risk classification change" description="How each sector of the scenario drives the composite">
+        <Section
+          title="Risk classification change"
+          description="How each sector of the scenario drives the composite"
+        >
           <div className="rounded-xl border border-border/70 bg-card/70 p-4 text-xs">
             <ul className="space-y-2">
               <li className="flex justify-between border-b border-border/50 pb-2">
@@ -282,8 +379,9 @@ function ScenarioSimulator() {
               </li>
             </ul>
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-              Levels: {levelFor(simRisk.score)} at score {simRisk.score}. Restrictions cut pumping; demand change scales all
-              sectors; rainfall change scales recharge. Interventions (Screen 6 detail) can offset part of the pumping.
+              Levels: {levelFor(simRisk.score)} at score {simRisk.score}. Restrictions cut pumping;
+              demand change scales all sectors; rainfall change scales recharge. Interventions
+              (Screen 6 detail) can offset part of the pumping.
             </p>
           </div>
         </Section>
@@ -291,10 +389,22 @@ function ScenarioSimulator() {
 
       <Reveal label="Assumptions & limits of this simulator">
         <div className="space-y-1.5 text-xs leading-relaxed text-muted-foreground">
-          <p>• Forecasts use climatological rainfall and the recent extraction index, scaled by the scenario factors.</p>
-          <p>• The extraction budget is 80% of the station's demo sustainable yield, scaled by scenario rainfall.</p>
-          <p>• Intervention estimates (none applied here) use static assumptions: see the optimiser screen.</p>
-          <p>• This is a decision-support scenario tool on simulated data, not a physically complete aquifer model.</p>
+          <p>
+            • Forecasts use climatological rainfall and the recent extraction index, scaled by the
+            scenario factors.
+          </p>
+          <p>
+            • The extraction budget is 80% of the station's demo sustainable yield, scaled by
+            scenario rainfall.
+          </p>
+          <p>
+            • Intervention estimates (none applied here) use static assumptions: see the optimiser
+            screen.
+          </p>
+          <p>
+            • This is a decision-support scenario tool on simulated data, not a physically complete
+            aquifer model.
+          </p>
         </div>
       </Reveal>
       <SimulatedNote />
@@ -327,7 +437,13 @@ function ParamSlider({
         </span>
         <span className="font-mono text-xs text-primary">{format(value)}</span>
       </div>
-      <Slider value={[value]} min={min} max={max} step={5} onValueChange={(v) => onChange(v[0] ?? value)} />
+      <Slider
+        value={[value]}
+        min={min}
+        max={max}
+        step={5}
+        onValueChange={(v) => onChange(v[0] ?? value)}
+      />
     </div>
   );
 }

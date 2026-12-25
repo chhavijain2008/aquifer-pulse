@@ -190,7 +190,9 @@ function Brand() {
         <Beaker className="size-5 text-primary" />
       </span>
       <span className="leading-tight">
-        <span className="block font-display text-[15px] font-bold tracking-wide text-foreground">AQUIFER PULSE</span>
+        <span className="block font-display text-[15px] font-bold tracking-wide text-foreground">
+          AQUIFER PULSE
+        </span>
         <span className="block text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
           Groundwater Intelligence
         </span>

@@ -44,7 +44,21 @@ export const PUMP = [1.2, 1.3, 1.4, 1.4, 1.3, 0.8, 0.5, 0.5, 0.6, 0.9, 1.0, 1.1]
 const SW = [0.01, 0.01, 0.01, 0.02, 0.03, 0.15, 0.28, 0.25, 0.16, 0.06, 0.01, 0.01];
 const NE = [0.03, 0.02, 0.02, 0.03, 0.05, 0.06, 0.08, 0.1, 0.12, 0.2, 0.19, 0.1];
 
-type Row = [string, string, number, number, string, number, number, number, number, number, number, number, ("sw" | "ne")?];
+type Row = [
+  string,
+  string,
+  number,
+  number,
+  string,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  ("sw" | "ne")?,
+];
 // name, state, lat, lng, aquifer, rain mm, initial depth, drift m/yr, critical depth, agri, domestic, industrial
 const ROWS: Row[] = [
   ["Ludhiana", "Punjab", 30.9, 75.85, "Alluvium", 680, 14, 0.75, 34, 1850, 210, 160],
@@ -72,7 +86,21 @@ const ROWS: Row[] = [
   ["Bengaluru", "Karnataka", 12.97, 77.59, "Granite gneiss", 900, 24, 0.9, 48, 110, 640, 130],
   ["Kolar", "Karnataka", 13.14, 78.13, "Granite", 740, 38, 1.0, 64, 380, 50, 20],
   ["Coimbatore", "Tamil Nadu", 11.0, 76.96, "Gneiss", 650, 19, 0.5, 33, 520, 190, 110, "ne"],
-  ["Chennai", "Tamil Nadu", 13.08, 80.27, "Coastal alluvium", 1350, 8, 0.25, 17, 90, 610, 170, "ne"],
+  [
+    "Chennai",
+    "Tamil Nadu",
+    13.08,
+    80.27,
+    "Coastal alluvium",
+    1350,
+    8,
+    0.25,
+    17,
+    90,
+    610,
+    170,
+    "ne",
+  ],
   ["Thanjavur", "Tamil Nadu", 10.79, 79.14, "Alluvium", 1000, 6, 0.15, 14, 1050, 80, 15, "ne"],
   ["Ernakulam", "Kerala", 9.98, 76.3, "Laterite", 3000, 5, 0.0, 12, 110, 240, 60],
 ];
