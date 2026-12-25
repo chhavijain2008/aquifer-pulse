@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AquiferIntelligenceRouteImport } from './routes/aquifer-intelligence'
+import { Route as ExtractionOptimiserRouteImport } from './routes/extraction-optimiser'
+import { Route as ForecastLabRouteImport } from './routes/forecast-lab'
+import { Route as ResearchObservatoryRouteImport } from './routes/research-observatory'
+import { Route as ScenarioSimulatorRouteImport } from './routes/scenario-simulator'
+import { Route as StressIntelligenceRouteImport } from './routes/stress-intelligence'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AquiferIntelligenceRoute = AquiferIntelligenceRouteImport.update({
+  id: '/aquifer-intelligence',
+  path: '/aquifer-intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExtractionOptimiserRoute = ExtractionOptimiserRouteImport.update({
+  id: '/extraction-optimiser',
+  path: '/extraction-optimiser',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForecastLabRoute = ForecastLabRouteImport.update({
+  id: '/forecast-lab',
+  path: '/forecast-lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchObservatoryRoute = ResearchObservatoryRouteImport.update({
+  id: '/research-observatory',
+  path: '/research-observatory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScenarioSimulatorRoute = ScenarioSimulatorRouteImport.update({
+  id: '/scenario-simulator',
+  path: '/scenario-simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StressIntelligenceRoute = StressIntelligenceRouteImport.update({
+  id: '/stress-intelligence',
+  path: '/stress-intelligence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/aquifer-intelligence': typeof AquiferIntelligenceRoute
+  '/extraction-optimiser': typeof ExtractionOptimiserRoute
+  '/forecast-lab': typeof ForecastLabRoute
+  '/research-observatory': typeof ResearchObservatoryRoute
+  '/scenario-simulator': typeof ScenarioSimulatorRoute
+  '/stress-intelligence': typeof StressIntelligenceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/aquifer-intelligence': typeof AquiferIntelligenceRoute
+  '/extraction-optimiser': typeof ExtractionOptimiserRoute
+  '/forecast-lab': typeof ForecastLabRoute
+  '/research-observatory': typeof ResearchObservatoryRoute
+  '/scenario-simulator': typeof ScenarioSimulatorRoute
+  '/stress-intelligence': typeof StressIntelligenceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/aquifer-intelligence': typeof AquiferIntelligenceRoute
+  '/extraction-optimiser': typeof ExtractionOptimiserRoute
+  '/forecast-lab': typeof ForecastLabRoute
+  '/research-observatory': typeof ResearchObservatoryRoute
+  '/scenario-simulator': typeof ScenarioSimulatorRoute
+  '/stress-intelligence': typeof StressIntelligenceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/aquifer-intelligence'
+    | '/extraction-optimiser'
+    | '/forecast-lab'
+    | '/research-observatory'
+    | '/scenario-simulator'
+    | '/stress-intelligence'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/aquifer-intelligence'
+    | '/extraction-optimiser'
+    | '/forecast-lab'
+    | '/research-observatory'
+    | '/scenario-simulator'
+    | '/stress-intelligence'
+  id:
+    | '__root__'
+    | '/'
+    | '/aquifer-intelligence'
+    | '/extraction-optimiser'
+    | '/forecast-lab'
+    | '/research-observatory'
+    | '/scenario-simulator'
+    | '/stress-intelligence'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AquiferIntelligenceRoute: typeof AquiferIntelligenceRoute
+  ExtractionOptimiserRoute: typeof ExtractionOptimiserRoute
+  ForecastLabRoute: typeof ForecastLabRoute
+  ResearchObservatoryRoute: typeof ResearchObservatoryRoute
+  ScenarioSimulatorRoute: typeof ScenarioSimulatorRoute
+  StressIntelligenceRoute: typeof StressIntelligenceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/aquifer-intelligence': {
+      id: '/aquifer-intelligence'
+      path: '/aquifer-intelligence'
+      fullPath: '/aquifer-intelligence'
+      preLoaderRoute: typeof AquiferIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/extraction-optimiser': {
+      id: '/extraction-optimiser'
+      path: '/extraction-optimiser'
+      fullPath: '/extraction-optimiser'
+      preLoaderRoute: typeof ExtractionOptimiserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forecast-lab': {
+      id: '/forecast-lab'
+      path: '/forecast-lab'
+      fullPath: '/forecast-lab'
+      preLoaderRoute: typeof ForecastLabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research-observatory': {
+      id: '/research-observatory'
+      path: '/research-observatory'
+      fullPath: '/research-observatory'
+      preLoaderRoute: typeof ResearchObservatoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scenario-simulator': {
+      id: '/scenario-simulator'
+      path: '/scenario-simulator'
+      fullPath: '/scenario-simulator'
+      preLoaderRoute: typeof ScenarioSimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stress-intelligence': {
+      id: '/stress-intelligence'
+      path: '/stress-intelligence'
+      fullPath: '/stress-intelligence'
+      preLoaderRoute: typeof StressIntelligenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AquiferIntelligenceRoute: AquiferIntelligenceRoute,
+  ExtractionOptimiserRoute: ExtractionOptimiserRoute,
+  ForecastLabRoute: ForecastLabRoute,
+  ResearchObservatoryRoute: ResearchObservatoryRoute,
+  ScenarioSimulatorRoute: ScenarioSimulatorRoute,
+  StressIntelligenceRoute: StressIntelligenceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

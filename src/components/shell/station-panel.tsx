@@ -61,7 +61,7 @@ export function StationPanel({ regionId }: { regionId: string }) {
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" />
               <XAxis dataKey="date" tick={{ fontSize: 9 }} tickFormatter={(v: string) => v.slice(2)} interval={11} />
               <YAxis tick={{ fontSize: 10 }} width={44} unit=" m" />
-              <ReTooltip contentStyle={tooltipStyle} formatter={(value: number | null, name: string) => [value == null ? "—" : `${Number(value).toFixed(1)} m`, name]} />
+              <ReTooltip contentStyle={tooltipStyle} formatter={(value: unknown, name: string) => [value == null ? "—" : `${Number(value).toFixed(1)} m`, name]} />
               <ReferenceLine y={region.criticalDepth} stroke="var(--color-stress-critical)" strokeDasharray="4 4" label={{ value: "demo critical depth", fontSize: 9, fill: "var(--color-muted-foreground)" }} />
               <Area dataKey="lo" name="90% lower" stroke="none" fill="var(--color-primary)" fillOpacity={0.15} connectNulls />
               <Area dataKey="hi" name="90% upper" stroke="none" fill="var(--color-primary)" fillOpacity={0.15} connectNulls />

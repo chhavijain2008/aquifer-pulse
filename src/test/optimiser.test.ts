@@ -33,10 +33,16 @@ describe("extraction optimiser", () => {
 });
 
 describe("risk levels", () => {
-  it("maps stress probability to project risk levels", () => {
-    expect(levelFor(0.1)).toBe("Low");
-    expect(levelFor(0.15)).toBe("Moderate");
-    expect(levelFor(0.4)).toBe("High");
-    expect(levelFor(0.7)).toBe("Critical");
+  it("maps composite risk score to project risk levels", () => {
+    expect(levelFor(10)).toBe("Low");
+    expect(levelFor(30)).toBe("Moderate");
+    expect(levelFor(55)).toBe("High");
+    expect(levelFor(75)).toBe("Critical");
+  });
+
+  it("bands the composite at the documented cut-offs", () => {
+    expect(levelFor(25)).toBe("Moderate");
+    expect(levelFor(50)).toBe("High");
+    expect(levelFor(70)).toBe("Critical");
   });
 });

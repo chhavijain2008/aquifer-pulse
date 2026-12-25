@@ -187,4 +187,4 @@ export function history(regionId: string) {
   }));
 }
 
-export { evaluate, forecast, assessRisk, levelFor };
+export { evaluate, forecast, assessRisk, levelFor, BASELINE_DRIVERS };
